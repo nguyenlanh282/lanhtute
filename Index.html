@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Lành Tử Tế - Core Values</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        body { background-color: #f8f9fa; color: #2c3e50; font-family: 'Inter', sans-serif; padding: 40px 0; }
+        .v-card { border: none; border-radius: 15px; background: white; border-top: 5px solid #3498db; height: 100%; transition: 0.3s; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .do-item { color: #157347; font-weight: 500; font-size: 0.9rem; }
+        .dont-item { color: #bb2d3b; text-decoration: line-through; opacity: 0.7; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center mb-5 fw-bold">LÀNH TỬ TẾ</h1>
+        <div id="loading" class="text-center">Đang kết nối hệ thống dữ liệu...</div>
+        <div id="values-list" class="row g-4"></div>
+    </div>
+
+    <script>
+        // DÁN LINK GAS CỦA BẠN VÀO ĐÂY
+        const API_URL = 'https://script.google.com/macros/s/AKfycbzlNAOGry57bLCvzh9GN9-lHvXaa9g3FJyD5P1W2sFmw1aP2Rllf_3UbIpK1gG3sCUr/exec';
+
+        async function loadData() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                document.getElementById('loading').style.display = 'none';
+                render(data);
+            } catch (error) {
+                document.getElementById('loading').innerHTML = "Lỗi kết nối dữ liệu. Vui lòng thử lại!";
+            }
+        }
+
+        function render(data) {
+            let vHtml = '';
+            data.values.forEach(v => {
+                vHtml += `
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card v-card p-4 shadow-sm">
+                            <h4 class="fw-bold"><i class="bi bi-${v.icon} me-2 text-primary"></i>${v.title}</h4>
+                            <p class="text-muted small">${v.desc}</p>
+                            <div class="mt-2 border-top pt-2">
+                                ${v.behaviors.map(b => `
+                                    <div class="mb-2">
+                                        <div class="do-item">✓ ${b.do}</div>
+                                        <div class="dont-item">✕ ${b.dont}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>`;
+            });
+            document.getElementById('values-list').innerHTML = vHtml;
+        }
+        loadData();
+        // Tự động load lại sau mỗi 1 tiếng
+        setTimeout(() => location.reload(), 3600000);
+    </script>
+</body>
+</html>
